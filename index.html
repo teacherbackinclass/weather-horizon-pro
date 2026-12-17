@@ -9,9 +9,9 @@
   <title>Weather Horizon - Pro</title>
 
   <!-- Fonts: Inter, Lato (Clock), Geologica (Data) -->
-  https://fonts.googleapis.com
-  https://fonts.gstatic.com
-  https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Lato:wght@100;300;400;700;900&family=Geologica:wght@300;400;600&display=swap
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Lato:wght@100;300;400;700;900&family=Geologica:wght@300;400;600&display=swap" rel="stylesheet">
 
   <style>
     :root {
@@ -216,6 +216,42 @@
     .fc-time { font-size: 0.85rem; opacity: 0.7; margin-bottom: 5px; }
     .fc-temp { font-weight: 700; font-size: 1.1rem; }
 
+    /* --- 7-Day Forecast --- */
+    .daily-glass {
+      background: var(--glass-bg); backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
+      border-radius: 28px; padding: 1.5rem 1.8rem;
+      transition: opacity 0.5s;
+    }
+    .daily-title {
+      font-size: 0.75rem; opacity: 0.6; text-transform: uppercase;
+      letter-spacing: 1px; font-weight: 600; margin-bottom: 0.5rem;
+    }
+    .daily-row {
+      display: grid; align-items: center; gap: 1rem;
+      grid-template-columns: 4.5rem 2rem 3rem 2.5rem minmax(60px, 1fr) 2.5rem;
+      padding: 0.75rem 0; border-top: 1px solid var(--glass-border);
+      font-variant-numeric: tabular-nums;
+    }
+    .daily-row:first-of-type { border-top: none; }
+    .d-day { font-weight: 600; }
+    .d-icon { font-size: 1.4rem; text-align: center; }
+    .d-rain { font-size: 0.8rem; font-weight: 600; color: #e0f2fe; text-shadow: 0 1px 4px rgba(0,0,0,0.35); }
+    .d-low { opacity: 0.6; text-align: right; }
+    .d-high { font-weight: 600; }
+    .d-range {
+      position: relative; height: 6px; border-radius: 999px;
+      background: rgba(255,255,255,0.1);
+    }
+    .d-range-fill {
+      position: absolute; top: 0; height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #22d3ee, #fb923c);
+    }
+    @media (max-width: 480px) {
+      .daily-glass { padding: 1.2rem; }
+      .daily-row { gap: 0.6rem; grid-template-columns: 3.2rem 1.6rem 2.6rem 2.2rem minmax(40px, 1fr) 2.2rem; font-size: 0.9rem; }
+    }
+
     /* --- Footer --- */
     .footer {
       padding-top: 2rem; display: flex; justify-content: space-between; align-items: center;
@@ -339,6 +375,12 @@
     <!-- Forecast -->
     <div id="forecastScroll" class="forecast-scroll"></div>
 
+    <!-- 7-Day Forecast -->
+    <section id="dailyForecast" class="daily-glass" aria-label="7-day forecast">
+      <div class="daily-title">7-Day Forecast</div>
+      <div id="dailyList"></div>
+    </section>
+
     <footer class="footer">
       <div class="sun-info">
         <span id="rise-set">Sunrise --:-- • Sunset --:--</span>
@@ -428,7 +470,7 @@
     }
 
     function toggleErrorState(show) {
-      const weatherEls = [document.getElementById('mainWeather'), document.getElementById('metricsBar'), document.getElementById('forecastScroll')];
+      const weatherEls = [document.getElementById('mainWeather'), document.getElementById('metricsBar'), document.getElementById('forecastScroll'), document.getElementById('dailyForecast')];
       const errorEl = document.getElementById('weatherError');
 
       if(show) {
@@ -471,7 +513,8 @@
           longitude: Number(state.lon).toFixed(4),
           current: 'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,cloud_cover,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
           hourly: 'temperature_2m,weather_code',
-          daily: 'sunrise,sunset,uv_index_max,moon_phase',
+          daily: 'sunrise,sunset,uv_index_max,moon_phase,weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
+          forecast_days: 7,
           timeformat: 'unixtime',
           timezone: 'auto'
         });
@@ -531,6 +574,7 @@
       document.getElementById('moon-icon').innerHTML = moonSVG(phase, state.isDay === 0);
 
       renderForecast(data.hourly);
+      renderDaily(data.daily);
       updateTheme();
       initParticles();
 
@@ -564,6 +608,57 @@
           <div class="fc-temp">${formatTemp(hourly.temperature_2m[idx])}</div>
         `;
         container.appendChild(div);
+      }
+    }
+
+    function getWeatherIcon(code) {
+      if (code === 0) return '☀️';
+      if (code <= 2) return '🌤️';
+      if (code === 3) return '☁️';
+      if (code === 45 || code === 48) return '🌫️';
+      if (code >= 95) return '⛈️';
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return '❄️';
+      if (code >= 51 && code <= 57) return '🌦️';
+      return '🌧️';
+    }
+
+    function formatDay(timestamp, index) {
+      if (index === 0) return 'Today';
+      try {
+        return new Date(timestamp * 1000).toLocaleDateString(undefined, { timeZone: state.tz, weekday: 'short' });
+      } catch (e) { return '--'; }
+    }
+
+    function renderDaily(daily) {
+      const list = document.getElementById('dailyList');
+      list.innerHTML = '';
+      if (!daily || !daily.time || !daily.temperature_2m_max || !daily.temperature_2m_min) return;
+
+      const days = Math.min(7, daily.time.length);
+      const lows = daily.temperature_2m_min.slice(0, days);
+      const highs = daily.temperature_2m_max.slice(0, days);
+      const weekMin = Math.min(...lows);
+      const weekMax = Math.max(...highs);
+      const span = Math.max(1, weekMax - weekMin);
+
+      for (let i = 0; i < days; i++) {
+        const lo = lows[i], hi = highs[i];
+        const code = daily.weather_code?.[i] ?? 0;
+        const rain = daily.precipitation_probability_max?.[i];
+        const left = ((lo - weekMin) / span) * 100;
+        const width = Math.max(4, ((hi - lo) / span) * 100);
+
+        const row = document.createElement('div');
+        row.className = 'daily-row';
+        row.innerHTML = `
+          <span class="d-day">${formatDay(daily.time[i], i)}</span>
+          <span class="d-icon" title="${getWeatherLabel(code)}" aria-label="${getWeatherLabel(code)}">${getWeatherIcon(code)}</span>
+          <span class="d-rain">${rain >= 20 ? rain + '%' : ''}</span>
+          <span class="d-low">${formatTemp(lo)}</span>
+          <div class="d-range"><div class="d-range-fill" style="left:${left}%; width:${Math.min(width, 100 - left)}%"></div></div>
+          <span class="d-high">${formatTemp(hi)}</span>
+        `;
+        list.appendChild(row);
       }
     }
 
