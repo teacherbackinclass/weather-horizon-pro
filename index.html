@@ -78,7 +78,7 @@
       box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
     }
 
-    #results {
+    #results, .results-box {
       position: absolute; top: 115%; left: 0; right: 0;
       background: rgba(15, 23, 42, 0.95); border-radius: 16px;
       overflow: hidden; display: none; z-index: 10000;
@@ -271,6 +271,130 @@
     .tooltip.visible { opacity: 1; transform: translateY(0); }
     .t-head { font-weight: 700; color: var(--accent); margin-bottom: 4px; font-size: 0.9rem; }
 
+    /* --- Shared glass card --- */
+    .glass-card {
+      background: var(--glass-bg); backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
+      border-radius: 28px; padding: 1.5rem 1.8rem;
+    }
+    .card-title {
+      font-size: 0.75rem; opacity: 0.6; text-transform: uppercase;
+      letter-spacing: 1px; font-weight: 600; margin-bottom: 0.9rem;
+    }
+
+    /* --- View Tabs --- */
+    .view-tabs {
+      display: flex; gap: 6px; align-self: center; padding: 5px;
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: 999px; backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow);
+      margin-bottom: -1rem;
+    }
+    .view-tab {
+      background: none; border: none; color: var(--text); cursor: pointer;
+      padding: 9px 20px; border-radius: 999px; font: 600 0.85rem 'Inter', sans-serif;
+      opacity: 0.75; transition: 0.25s;
+    }
+    .view-tab:hover { opacity: 1; }
+    .view-tab[aria-selected="true"] { background: var(--accent); color: #000; opacity: 1; }
+    .view-tab.cosmic[aria-selected="true"] { background: linear-gradient(90deg, #c084fc, #f0abfc); }
+    .view { display: flex; flex-direction: column; gap: 2rem; }
+    .view[hidden] { display: none; }
+
+    /* --- Weather Mood --- */
+    .mood-card { position: relative; }
+    .mood-tagline {
+      font-family: 'Lato', sans-serif; font-size: clamp(1.3rem, 3.5vw, 1.8rem);
+      font-weight: 300; line-height: 1.3; margin-bottom: 1.2rem; padding-right: 3rem;
+    }
+    .mood-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+    .mood-item {
+      display: flex; gap: 0.9rem; align-items: flex-start;
+      background: rgba(255,255,255,0.05); border-radius: 20px; padding: 1rem 1.1rem;
+    }
+    .mood-emoji { font-size: 1.6rem; line-height: 1; }
+    .mood-label { font-size: 0.7rem; opacity: 0.6; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 4px; }
+    .mood-text { font-size: 0.95rem; line-height: 1.45; }
+    .mood-text strong { font-weight: 600; }
+    #moodShuffle { position: absolute; top: 1.2rem; right: 1.2rem; }
+
+    /* --- Moon & Sky --- */
+    .sky-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; }
+    .sky-cell { background: rgba(255,255,255,0.05); border-radius: 20px; padding: 1rem 1.1rem; }
+    .sky-cell .mood-label { margin-bottom: 8px; }
+    .sky-big { font-size: 1.15rem; font-weight: 600; }
+    .sky-sub { font-size: 0.85rem; opacity: 0.75; margin-top: 4px; line-height: 1.4; }
+    .moon-row { display: flex; gap: 12px; align-items: center; }
+    .star-meter { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.1); margin-top: 10px; overflow: hidden; }
+    .star-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6366f1, #a5b4fc, #fde68a); transition: width 0.6s; }
+
+    /* --- Cosmic Forecast --- */
+    .cosmic-hero {
+      background: linear-gradient(135deg, rgba(88,28,135,0.45), rgba(30,27,75,0.45));
+      border: 1px solid rgba(240,171,252,0.25);
+    }
+    .cosmic-eyebrow { font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; opacity: 0.7; font-weight: 600; }
+    .cosmic-headline { font-family: 'Lato', sans-serif; font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 300; margin: 0.6rem 0 0.8rem; line-height: 1.25; }
+    .cosmic-body { line-height: 1.6; opacity: 0.92; }
+    .cosmic-body p + p { margin-top: 0.6rem; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1rem; }
+    .chip { font-size: 0.8rem; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border); }
+    .cosmic-subtabs { display: flex; gap: 6px; }
+    .cosmic-subtabs .view-tab { border: 1px solid var(--glass-border); }
+    .cosmic-subtabs .view-tab[aria-selected="true"] { background: linear-gradient(90deg, #c084fc, #f0abfc); }
+    .chart-layout { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; gap: 1.5rem; align-items: start; }
+    @media (max-width: 760px) { .chart-layout { grid-template-columns: 1fr; } }
+    .wheel { width: 100%; max-width: 380px; margin: 0 auto; display: block; }
+    .wheel text { font-family: 'DejaVu Sans', 'Segoe UI Symbol', 'Noto Sans Symbols', sans-serif; }
+    .planet-list { display: grid; gap: 2px; }
+    .planet-row {
+      display: grid; grid-template-columns: 1.8rem 8rem 1fr auto; gap: 0.6rem; align-items: center;
+      padding: 0.55rem 0; border-top: 1px solid var(--glass-border); font-size: 0.92rem;
+    }
+    .planet-row:first-child { border-top: none; }
+    @media (max-width: 480px) { .planet-row { grid-template-columns: 1.5rem 6.2rem 1fr auto; font-size: 0.85rem; } }
+    .p-glyph { font-size: 1.2rem; text-align: center; }
+    .p-name { font-weight: 600; }
+    .p-note { font-size: 0.78rem; opacity: 0.6; }
+    .retro { font-size: 0.72rem; font-weight: 700; color: #fda4af; padding: 2px 7px; border-radius: 999px; background: rgba(253,164,175,0.12); }
+    .big-three { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
+    .b3 { background: rgba(255,255,255,0.05); border-radius: 22px; padding: 1.2rem; border: 1px solid var(--glass-border); }
+    .b3-role { font-size: 0.7rem; letter-spacing: 1px; text-transform: uppercase; opacity: 0.6; font-weight: 600; }
+    .b3-sign { font-size: 1.35rem; font-weight: 600; margin: 6px 0; display: flex; gap: 8px; align-items: center; }
+    .b3-sign .sg { font-size: 1.6rem; }
+    .b3-text { font-size: 0.9rem; line-height: 1.5; opacity: 0.88; }
+    .b3.muted { opacity: 0.75; border-style: dashed; }
+    .elem-row { display: grid; grid-template-columns: 5.5rem 1fr 3rem; gap: 0.8rem; align-items: center; margin: 0.45rem 0; font-size: 0.9rem; }
+    .elem-bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .elem-fill { height: 100%; border-radius: 999px; }
+    .elem-row.dominant { font-weight: 700; }
+    .elem-blurb { margin-top: 1rem; line-height: 1.55; font-size: 0.95rem; }
+    .transit { padding: 0.8rem 0; border-top: 1px solid var(--glass-border); }
+    .transit:first-of-type { border-top: none; }
+    .transit-head { font-weight: 600; margin-bottom: 3px; }
+    .transit-text { font-size: 0.9rem; opacity: 0.85; line-height: 1.5; }
+    .cosmic-form { display: grid; gap: 1rem; max-width: 520px; }
+    .cosmic-form label.f { display: grid; gap: 6px; font-size: 0.85rem; font-weight: 600; }
+    .cosmic-form input[type="date"], .cosmic-form input[type="time"], .cosmic-form input[type="text"] {
+      width: 100%; padding: 0.8rem 1rem; border-radius: 16px; border: 1px solid var(--glass-border);
+      background: rgba(0,0,0,0.25); color: white; font: 400 0.95rem 'Inter', sans-serif; color-scheme: dark; outline: none;
+    }
+    .cosmic-form input:focus { border-color: #f0abfc; }
+    .cosmic-form input:disabled { opacity: 0.4; }
+    .check { display: flex; gap: 8px; align-items: center; font-size: 0.85rem; opacity: 0.85; cursor: pointer; }
+    .place-wrap { position: relative; }
+    #birthPlaceResults { top: 105%; }
+    .hint { font-size: 0.8rem; opacity: 0.65; line-height: 1.45; }
+    .btn {
+      padding: 0.75rem 1.4rem; border-radius: 999px; border: none; cursor: pointer;
+      font: 700 0.9rem 'Inter', sans-serif; background: linear-gradient(90deg, #c084fc, #f0abfc); color: #1e1b4b;
+    }
+    .btn.ghost { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--glass-border); font-weight: 600; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .form-error { color: #fda4af; font-size: 0.85rem; min-height: 1em; }
+    .note { font-size: 0.85rem; line-height: 1.5; padding: 0.8rem 1rem; border-radius: 16px; background: rgba(240,171,252,0.08); border: 1px solid rgba(240,171,252,0.2); margin-top: 1rem; }
+    .disclaimer { text-align: center; font-size: 0.8rem; opacity: 0.6; line-height: 1.5; max-width: 620px; margin: 0 auto; }
+    .wheel svg { width: 100%; height: auto; display: block; }
+
     /* Compass Animation */
     #wind-arrow { transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1); transform-origin: center; transform-box: fill-box; }
   </style>
@@ -289,6 +413,12 @@
       <button id="audioToggle" class="btn-icon" data-title="Soundscapes" data-body="Ambient weather audio (rain, birds, etc).">🔈</button>
     </header>
 
+    <nav class="view-tabs" role="tablist" aria-label="App sections">
+      <button class="view-tab" role="tab" data-view="weather" aria-selected="true">🌦️ Weather</button>
+      <button class="view-tab cosmic" role="tab" data-view="cosmic" aria-selected="false">✨ Cosmic Forecast</button>
+    </nav>
+
+    <div id="weatherView" class="view" role="tabpanel">
     <div class="hero-glass">
       <div id="locationLabel">LOADING...</div>
       <h1 id="clock">00:00</h1>
@@ -312,6 +442,17 @@
         <button id="geoBtn" class="btn-icon" data-title="Locate Me" data-body="Use GPS for local weather.">📍</button>
       </div>
     </div>
+
+    <!-- Weather Mood -->
+    <section id="moodCard" class="glass-card mood-card" aria-label="Weather mood">
+      <div class="card-title">Weather Mood</div>
+      <button id="moodShuffle" class="btn-icon" type="button" aria-label="Another tagline" title="Another tagline">🔀</button>
+      <div class="mood-tagline" id="moodTagline">Reading the sky...</div>
+      <div class="mood-grid">
+        <div class="mood-item"><span class="mood-emoji">👕</span><div><div class="mood-label">Outfit tip</div><div class="mood-text" id="moodOutfit">--</div></div></div>
+        <div class="mood-item"><span class="mood-emoji">🎧</span><div><div class="mood-label">Playlist mood</div><div class="mood-text" id="moodPlaylist">--</div></div></div>
+      </div>
+    </section>
 
     <!-- Error Fallback (Hidden by default) -->
     <div id="weatherError">
@@ -362,14 +503,6 @@
         </div>
       </div>
 
-      <!-- Moon -->
-      <div class="metric" id="metric-moon" data-title="Moon Phase" data-body="Current lunar phase." data-delay="1000">
-        <span class="m-label">Moon Phase</span>
-        <div style="display:flex; align-items:center; gap:12px; margin-top:5px;">
-          <span id="moon-icon" style="display:flex;"></span>
-          <span class="m-val" id="moon-phase" style="font-size:1.1rem; font-weight:400;">--</span>
-        </div>
-      </div>
     </div>
 
     <!-- Forecast -->
@@ -381,9 +514,48 @@
       <div id="dailyList"></div>
     </section>
 
+    <!-- Moon & Sky -->
+    <section id="skyPanel" class="glass-card" aria-label="Moon and sky">
+      <div class="card-title">Moon &amp; Sky</div>
+      <div class="sky-grid">
+        <div class="sky-cell"><div class="mood-label">Moon</div><div id="skyMoon">--</div></div>
+        <div class="sky-cell"><div class="mood-label">Sunrise &amp; sunset</div><div id="skySun">--</div></div>
+        <div class="sky-cell"><div class="mood-label">Golden hour</div><div id="skyGolden">--</div></div>
+        <div class="sky-cell"><div class="mood-label">Stargazing tonight</div><div id="skyStars">--</div></div>
+      </div>
+    </section>
+    </div>
+
+    <!-- Cosmic Forecast -->
+    <div id="cosmicView" class="view" role="tabpanel" hidden>
+      <section class="glass-card cosmic-hero">
+        <div class="cosmic-eyebrow" id="cosmicDate">Daily Cosmic Forecast</div>
+        <h2 class="cosmic-headline" id="cosmicHeadline"></h2>
+        <div class="cosmic-body" id="cosmicReading"></div>
+        <div class="chip-row" id="cosmicChips"></div>
+      </section>
+
+      <div class="cosmic-subtabs" role="tablist" aria-label="Cosmic sections">
+        <button class="view-tab" role="tab" data-sub="today" aria-selected="true">Today's Sky</button>
+        <button class="view-tab" role="tab" data-sub="natal" aria-selected="false">My Birth Chart</button>
+      </div>
+
+      <div id="todayPanel" class="view">
+        <section class="glass-card">
+          <div class="card-title">The sky right now over <span id="skyPlace"></span></div>
+          <div class="chart-layout"><div class="wheel" id="todayWheel"></div><div class="planet-list" id="todayPlanets"></div></div>
+        </section>
+        <section class="glass-card" id="todayTransits"></section>
+      </div>
+
+      <div id="natalPanel" class="view" hidden></div>
+
+      <p class="disclaimer">✨ Just for fun: astrology is for entertainment and self-reflection, not a hard science. The planet positions are real astronomy; what they mean is up to you.</p>
+    </div>
+
     <footer class="footer">
       <div class="sun-info">
-        <span id="rise-set">Sunrise --:-- • Sunset --:--</span>
+        <span>Sky positions computed on your device</span>
       </div>
       <div style="opacity: 0.5;">Data via Open-Meteo</div>
     </footer>
@@ -448,29 +620,20 @@
     }
 
     // Moon SVG
-    function moonSVG(phase, isNight) {
+    function moonSVG(phase, isNight, maskId = 'moonMask') {
       const tint = isNight ? '#f8fafc' : '#e2e8f0';
       const k = Math.cos(phase * 2 * Math.PI);
       const r = 14, cx = 16, cy = 16;
       const dx = r * k * 0.6;
       let svg = `<svg viewBox="0 0 32 32" width="32" height="32" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 0 4px rgba(255,255,255,0.4))">`;
-      svg += `<defs><mask id="m"><rect width="32" height="32" fill="white"/><circle cx="${16 + dx}" cy="16" r="12" fill="black"/></mask></defs>`;
-      svg += `<circle cx="16" cy="16" r="12" fill="${tint}" mask="url(#m)"/>`;
+      svg += `<defs><mask id="${maskId}"><rect width="32" height="32" fill="white"/><circle cx="${16 + dx}" cy="16" r="12" fill="black"/></mask></defs>`;
+      svg += `<circle cx="16" cy="16" r="12" fill="${tint}" mask="url(#${maskId})"/>`;
       svg += `</svg>`;
       return svg;
     }
 
-    function moonPhaseInfo(p) {
-      if (p > 0.48 && p < 0.52) return 'Full Moon';
-      if (p < 0.02 || p > 0.98) return 'New Moon';
-      if (p < 0.25) return 'Waxing Crescent';
-      if (p < 0.5) return 'Waxing Gibbous';
-      if (p < 0.75) return 'Waning Gibbous';
-      return 'Waning Crescent';
-    }
-
     function toggleErrorState(show) {
-      const weatherEls = [document.getElementById('mainWeather'), document.getElementById('metricsBar'), document.getElementById('forecastScroll'), document.getElementById('dailyForecast')];
+      const weatherEls = [document.getElementById('mainWeather'), document.getElementById('metricsBar'), document.getElementById('forecastScroll'), document.getElementById('dailyForecast'), document.getElementById('moodCard'), document.getElementById('skyPanel')];
       const errorEl = document.getElementById('weatherError');
 
       if(show) {
@@ -512,8 +675,8 @@
           latitude: Number(state.lat).toFixed(4),
           longitude: Number(state.lon).toFixed(4),
           current: 'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,cloud_cover,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
-          hourly: 'temperature_2m,weather_code',
-          daily: 'sunrise,sunset,uv_index_max,moon_phase,weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
+          hourly: 'temperature_2m,weather_code,cloud_cover',
+          daily: 'sunrise,sunset,uv_index_max,weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
           forecast_days: 7,
           timeformat: 'unixtime',
           timezone: 'auto'
@@ -559,22 +722,12 @@
       const arrow = document.getElementById('wind-arrow');
       if (arrow) arrow.setAttribute('transform', `rotate(${state.windDir},50,50)`);
 
-      // Sunrise / Sunset
-      const sunrise = data.daily.sunrise?.[0];
-      const sunset = data.daily.sunset?.[0];
-      if (sunrise && sunset) {
-        const sr = formatHour(sunrise);
-        const ss = formatHour(sunset);
-        document.getElementById('rise-set').textContent = `Sunrise ${sr} • Sunset ${ss}`;
-      }
-
-      // Moon
-      const phase = data.daily.moon_phase?.[0] ?? 0;
-      document.getElementById('moon-phase').textContent = moonPhaseInfo(phase);
-      document.getElementById('moon-icon').innerHTML = moonSVG(phase, state.isDay === 0);
-
+      state.lastData = data;
       renderForecast(data.hourly);
       renderDaily(data.daily);
+      renderMood();
+      renderSky();
+      if (cosmicVisible()) renderCosmic();
       updateTheme();
       initParticles();
 
@@ -767,6 +920,838 @@
       }
       requestAnimationFrame(loop);
     }
+
+    // --- ASTRONOMY ENGINE ---
+    // Compact ephemeris after Paul Schlyter's "How to compute planetary positions",
+    // with the main lunar and Jupiter/Saturn/Uranus perturbation terms. Good to a few
+    // arcminutes for 1900-2100, which is plenty for signs, degrees and aspects.
+    const Astro = (() => {
+      const RAD = Math.PI / 180;
+      const rev = x => ((x % 360) + 360) % 360;
+      const sind = x => Math.sin(x * RAD), cosd = x => Math.cos(x * RAD);
+      const atan2d = (y, x) => Math.atan2(y, x) / RAD;
+
+      // Days since 2000 Jan 0.0 UT
+      const dayNumber = date => date.getTime() / 86400000 + 2440587.5 - 2451543.5;
+
+      const ELEMENTS = {
+        sun:     d => ({ N: 0, i: 0, w: 282.9404 + 4.70935e-5 * d, a: 1, e: 0.016709 - 1.151e-9 * d, M: 356.0470 + 0.9856002585 * d }),
+        moon:    d => ({ N: 125.1228 - 0.0529538083 * d, i: 5.1454, w: 318.0634 + 0.1643573223 * d, a: 60.2666, e: 0.054900, M: 115.3654 + 13.0649929509 * d }),
+        mercury: d => ({ N: 48.3313 + 3.24587e-5 * d, i: 7.0047 + 5.00e-8 * d, w: 29.1241 + 1.01444e-5 * d, a: 0.387098, e: 0.205635 + 5.59e-10 * d, M: 168.6562 + 4.0923344368 * d }),
+        venus:   d => ({ N: 76.6799 + 2.46590e-5 * d, i: 3.3946 + 2.75e-8 * d, w: 54.8910 + 1.38374e-5 * d, a: 0.723330, e: 0.006773 - 1.302e-9 * d, M: 48.0052 + 1.6021302244 * d }),
+        mars:    d => ({ N: 49.5574 + 2.11081e-5 * d, i: 1.8497 - 1.78e-8 * d, w: 286.5016 + 2.92961e-5 * d, a: 1.523688, e: 0.093405 + 2.516e-9 * d, M: 18.6021 + 0.5240207766 * d }),
+        jupiter: d => ({ N: 100.4542 + 2.76854e-5 * d, i: 1.3030 - 1.557e-7 * d, w: 273.8777 + 1.64505e-5 * d, a: 5.20256, e: 0.048498 + 4.469e-9 * d, M: 19.8950 + 0.0830853001 * d }),
+        saturn:  d => ({ N: 113.6634 + 2.38980e-5 * d, i: 2.4886 - 1.081e-7 * d, w: 339.3939 + 2.97661e-5 * d, a: 9.55475, e: 0.055546 - 9.499e-9 * d, M: 316.9670 + 0.0334442282 * d }),
+        uranus:  d => ({ N: 74.0005 + 1.3978e-5 * d, i: 0.7733 + 1.9e-8 * d, w: 96.6612 + 3.0565e-5 * d, a: 19.18171 - 1.55e-8 * d, e: 0.047318 + 7.45e-9 * d, M: 142.5905 + 0.011725806 * d }),
+        neptune: d => ({ N: 131.7806 + 3.0173e-5 * d, i: 1.7700 - 2.55e-7 * d, w: 272.8461 - 6.027e-6 * d, a: 30.05826 + 3.313e-8 * d, e: 0.008606 + 2.15e-9 * d, M: 260.2471 + 0.005995147 * d })
+      };
+
+      // Position in the orbit's own plane, rotated into ecliptic coordinates
+      function orbitXYZ(el) {
+        const M = rev(el.M);
+        let E = M + (180 / Math.PI) * el.e * sind(M) * (1 + el.e * cosd(M));
+        for (let k = 0; k < 8; k++) {
+          const dE = (E - (180 / Math.PI) * el.e * sind(E) - M) / (1 - el.e * cosd(E));
+          E -= dE;
+          if (Math.abs(dE) < 1e-6) break;
+        }
+        const xv = el.a * (cosd(E) - el.e);
+        const yv = el.a * Math.sqrt(1 - el.e * el.e) * sind(E);
+        const v = atan2d(yv, xv), r = Math.hypot(xv, yv);
+        const vw = v + el.w;
+        return {
+          x: r * (cosd(el.N) * cosd(vw) - sind(el.N) * sind(vw) * cosd(el.i)),
+          y: r * (sind(el.N) * cosd(vw) + cosd(el.N) * sind(vw) * cosd(el.i)),
+          z: r * sind(vw) * sind(el.i),
+          r, v
+        };
+      }
+
+      function sunPos(d) {
+        const el = ELEMENTS.sun(d);
+        const o = orbitXYZ(el);
+        const lon = rev(o.v + el.w);
+        return { lon, r: o.r, x: o.r * cosd(lon), y: o.r * sind(lon), M: rev(el.M), L: rev(el.M + el.w) };
+      }
+
+      function moonLon(d, sun) {
+        const el = ELEMENTS.moon(d);
+        const o = orbitXYZ(el);
+        let lon = atan2d(o.y, o.x);
+        const Mm = rev(el.M), Ms = sun.M;
+        const Lm = rev(el.N + el.w + el.M), D = Lm - sun.L, F = Lm - el.N;
+        lon += -1.274 * sind(Mm - 2 * D) + 0.658 * sind(2 * D) - 0.186 * sind(Ms)
+             - 0.059 * sind(2 * Mm - 2 * D) - 0.057 * sind(Mm - 2 * D + Ms)
+             + 0.053 * sind(Mm + 2 * D) + 0.046 * sind(2 * D - Ms) + 0.041 * sind(Mm - Ms)
+             - 0.035 * sind(D) - 0.031 * sind(Mm + Ms) - 0.015 * sind(2 * F - 2 * D)
+             + 0.011 * sind(Mm - 4 * D);
+        return rev(lon);
+      }
+
+      function planetLon(name, d, sun) {
+        const o = orbitXYZ(ELEMENTS[name](d));
+        let lon = atan2d(o.y, o.x);
+        const lat = atan2d(o.z, Math.hypot(o.x, o.y));
+        const Mj = rev(ELEMENTS.jupiter(d).M), Ms = rev(ELEMENTS.saturn(d).M), Mu = rev(ELEMENTS.uranus(d).M);
+        if (name === 'jupiter') {
+          lon += -0.332 * sind(2 * Mj - 5 * Ms - 67.6) - 0.056 * sind(2 * Mj - 2 * Ms + 21)
+               + 0.042 * sind(3 * Mj - 5 * Ms + 21) - 0.036 * sind(Mj - 2 * Ms)
+               + 0.022 * cosd(Mj - Ms) + 0.023 * sind(2 * Mj - 3 * Ms + 52) - 0.016 * sind(Mj - 5 * Ms - 69);
+        } else if (name === 'saturn') {
+          lon += 0.812 * sind(2 * Mj - 5 * Ms - 67.6) - 0.229 * cosd(2 * Mj - 4 * Ms - 2)
+               + 0.119 * sind(Mj - 2 * Ms - 3) + 0.046 * sind(2 * Mj - 6 * Ms - 69) + 0.014 * sind(Mj - 3 * Ms + 32);
+        } else if (name === 'uranus') {
+          lon += 0.040 * sind(Ms - 2 * Mu + 6) + 0.035 * sind(Ms - 3 * Mu + 33) - 0.015 * sind(Mj - Mu + 20);
+        }
+        // Heliocentric -> geocentric
+        const rp = o.r * cosd(lat);
+        const xg = rp * cosd(lon) + sun.x, yg = rp * sind(lon) + sun.y;
+        return rev(atan2d(yg, xg));
+      }
+
+      const BODIES = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'];
+
+      function longitudes(date) {
+        const d = dayNumber(date);
+        const sun = sunPos(d);
+        const out = { sun: sun.lon, moon: moonLon(d, sun) };
+        for (const p of BODIES.slice(2)) out[p] = planetLon(p, d, sun);
+        return out;
+      }
+
+      const obliquity = date => 23.4393 - 3.563e-7 * dayNumber(date);
+
+      // Local sidereal time in degrees
+      function lst(date, lonDeg) {
+        const jd = date.getTime() / 86400000 + 2440587.5;
+        const T = (jd - 2451545) / 36525;
+        return rev(280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * T * T + lonDeg);
+      }
+
+      function ascendant(date, latDeg, lonDeg) {
+        const t = lst(date, lonDeg), e = obliquity(date);
+        return rev(atan2d(cosd(t), -(sind(t) * cosd(e) + Math.tan(latDeg * RAD) * sind(e))));
+      }
+
+      function midheaven(date, lonDeg) {
+        const t = lst(date, lonDeg), e = obliquity(date);
+        return rev(atan2d(sind(t), cosd(t) * cosd(e)));
+      }
+
+      // Altitude of a point on the ecliptic (latitude 0) above the horizon, degrees
+      function eclipticAltitude(lonEcl, date, latDeg, lonDeg) {
+        const e = obliquity(date);
+        const ra = atan2d(sind(lonEcl) * cosd(e), cosd(lonEcl));
+        const dec = Math.asin(sind(e) * sind(lonEcl)) / RAD;
+        const H = lst(date, lonDeg) - ra;
+        return Math.asin(sind(latDeg) * sind(dec) + cosd(latDeg) * cosd(dec) * cosd(H)) / RAD;
+      }
+
+      function sunAltitude(date, latDeg, lonDeg) {
+        return eclipticAltitude(sunPos(dayNumber(date)).lon, date, latDeg, lonDeg);
+      }
+
+      // A full chart: every body with longitude and retrograde flag, plus angles when a place is known
+      function chart(date, latDeg, lonDeg) {
+        const now = longitudes(date);
+        const later = longitudes(new Date(date.getTime() + 86400000));
+        const bodies = BODIES.map(key => {
+          const speed = ((later[key] - now[key] + 540) % 360) - 180;
+          return { key, lon: now[key], retro: speed < 0 };
+        });
+        const res = { date, bodies };
+        if (latDeg != null && lonDeg != null && Math.abs(latDeg) < 66) {
+          res.asc = ascendant(date, latDeg, lonDeg);
+          res.mc = midheaven(date, lonDeg);
+        }
+        return res;
+      }
+
+      // 0 = new, 0.5 = full
+      function moonPhase(date) {
+        const l = longitudes(date);
+        const elong = rev(l.moon - l.sun);
+        return { phase: elong / 360, illumination: (1 - cosd(elong)) / 2 };
+      }
+
+      return { longitudes, ascendant, midheaven, lst, obliquity, sunAltitude, eclipticAltitude, chart, moonPhase, BODIES };
+    })();
+
+    // --- SHARED HELPERS FOR NEW FEATURES ---
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const capitalize = t => t.charAt(0).toUpperCase() + t.slice(1);
+    const TEXT = '\uFE0E'; // ask for the text (not emoji) form of astrological glyphs
+
+    function formatHM(ms) {
+      try {
+        return new Date(ms).toLocaleTimeString(undefined, { timeZone: state.tz, hour: 'numeric', minute: '2-digit', hour12: !state.is24h });
+      } catch (e) { return '--:--'; }
+    }
+
+    function dayOfYear(date = new Date()) {
+      return Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 86400000);
+    }
+
+    function weatherCategory(code) {
+      if (code >= 95) return 'storm';
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+      if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+      if (code >= 51 && code <= 57) return 'drizzle';
+      if (code === 45 || code === 48) return 'fog';
+      if (code === 3) return 'cloudy';
+      if (code === 1 || code === 2) return 'partly';
+      return 'clear';
+    }
+
+    // --- WEATHER MOOD ---
+    const MOODS = {
+      storm: {
+        taglines: ["Thunder's doing the drum solo today. Stay in and let it play.", "Nature's throwing a light show. Best seats are by the window.", "Storm mode: blankets up, plans down."],
+        playlist: { day: ['Moody Thunder Sessions', 'dark synths, cinematic strings and a little drama'], night: ['Moody Thunder Sessions', 'dark synths, cinematic strings and a little drama'] }
+      },
+      rain: {
+        taglines: ["Rain check on everything except cozy.", "Perfect weather for pretending you're in a movie montage.", "The sky's watering the plants so you don't have to."],
+        playlist: { day: ['Rainy Café Lo-fi', 'mellow beats, soft piano and warm-mug energy'], night: ['Raindrops & Records', 'slow jazz and late-night soul'] }
+      },
+      drizzle: {
+        taglines: ["Not quite rain, not quite dry. Very main-character-in-a-trench-coat.", "A light mist of mystery out there.", "Drizzle: the sky's version of a gentle reminder."],
+        playlist: { day: ['Soft Focus Indie', 'dreamy indie, hazy guitars and gentle vocals'], night: ['Soft Focus Indie', 'dreamy indie, hazy guitars and gentle vocals'] }
+      },
+      snow: {
+        taglines: ["The world's on mute and frosted. Go make the first footprints.", "Snow day energy, whether or not you get the day off.", "Everything's sparkly. Hot chocolate is mandatory."],
+        playlist: { day: ['Snow Globe Acoustic', 'warm acoustic, cozy folk and crackling-fire vibes'], night: ['Snow Globe Acoustic', 'warm acoustic, cozy folk and crackling-fire vibes'] }
+      },
+      fog: {
+        taglines: ["The world's in soft focus today. Mysterious and a little dreamy.", "Fog's rolling in. Very gothic novel of it.", "Can't see far, so enjoy what's close."],
+        playlist: { day: ['Ambient Haze', 'drifting ambient, airy synths and slow tempos'], night: ['Ambient Haze', 'drifting ambient, airy synths and slow tempos'] }
+      },
+      cloudy: {
+        taglines: ["Grey skies, zero glare. Ideal for getting things done.", "The clouds are giving soft-box lighting. Selfie time.", "Overcast and unbothered."],
+        playlist: { day: ['Grey Day Grooves', 'chill R&B, bedroom pop and steady beats'], night: ['Grey Day Grooves', 'chill R&B, bedroom pop and steady beats'] }
+      },
+      partly: {
+        taglines: ["Sun's playing peekaboo. Keep your options open.", "A little sun, a little cloud. Balanced, like a good playlist.", "Partly cloudy, fully promising."],
+        playlist: { day: ['Golden Indie Pop', 'bright guitars and hum-along hooks'], night: ['Cloud Drift Chill', 'downtempo beats and dreamy electronica'] }
+      },
+      clear: {
+        taglines: ["Clear skies and good vibes. Go touch some grass.", "The sun showed up. Your turn.", "Blue sky, no notes."],
+        nightTaglines: ["Clear skies tonight. The stars are out, so look up.", "A perfect night for stargazing and big thoughts.", "Crisp, clear and quiet. Main-character night walk?"],
+        playlist: { day: ['Sunshine Sing-Along', 'feel-good pop and windows-down anthems'], night: ['Midnight Stargazer', 'ambient space-pop and late-night synthwave'] }
+      }
+    };
+
+    let moodShuffle = 0;
+
+    function outfitTip(feelsC, cat, gustKmh, uv, isDay) {
+      let tip;
+      if (feelsC < -5) tip = 'Full winter armor: insulated coat, hat, gloves, scarf and warm boots.';
+      else if (feelsC < 3) tip = 'Heavy coat and warm layers. A hat and gloves are a good call.';
+      else if (feelsC < 10) tip = 'A warm jacket over a sweater.';
+      else if (feelsC < 16) tip = 'A light jacket or cozy sweater with jeans.';
+      else if (feelsC < 22) tip = 'T-shirt weather, plus a light layer for later.';
+      else if (feelsC < 28) tip = 'Shorts or a breezy dress, and sunglasses.';
+      else tip = 'The lightest, breeziest thing you own. Hydrate!';
+      const extras = [];
+      if (cat === 'snow') extras.push('Waterproof boots with good grip.');
+      if (cat === 'rain' || cat === 'storm' || cat === 'drizzle') extras.push(gustKmh > 40 ? 'Bring a hooded rain jacket, since an umbrella will flip in this wind.' : 'Bring an umbrella or a rain jacket.');
+      else if (gustKmh > 40) extras.push("It's gusty, so zip up and tie back your hair.");
+      if (isDay && uv >= 6 && cat !== 'rain' && cat !== 'storm') extras.push('UV is high: sunscreen and a hat.');
+      return [tip, ...extras].join(' ');
+    }
+
+    function renderMood() {
+      const data = state.lastData;
+      if (!data || !data.current) return;
+      const cat = weatherCategory(state.weatherCode);
+      const night = state.isDay === 0;
+      const mood = MOODS[cat];
+      const pool = (night && mood.nightTaglines) || mood.taglines;
+      const tagline = pool[(dayOfYear() + moodShuffle) % pool.length];
+      const [plName, plDesc] = mood.playlist[night ? 'night' : 'day'];
+      const feels = data.current.apparent_temperature;
+      const tip = outfitTip(feels, cat, data.current.wind_gusts_10m ?? 0, data.daily?.uv_index_max?.[0] ?? 0, !night);
+
+      document.getElementById('moodTagline').textContent = tagline;
+      document.getElementById('moodOutfit').innerHTML = `<strong>Feels like ${formatTemp(feels)}.</strong> ${esc(tip)}`;
+      document.getElementById('moodPlaylist').innerHTML = `<strong>${esc(plName)}:</strong> ${esc(plDesc)}.`;
+    }
+
+    // --- MOON & SKY ---
+    const MOON_PHASES = [
+      ['New Moon', '🌑', 'set an intention'],
+      ['Waxing Crescent', '🌒', 'take one small first step'],
+      ['First Quarter', '🌓', 'push through a challenge'],
+      ['Waxing Gibbous', '🌔', 'refine and adjust'],
+      ['Full Moon', '🌕', 'celebrate and let go'],
+      ['Waning Gibbous', '🌖', "share what you've learned"],
+      ['Last Quarter', '🌗', "release what isn't working"],
+      ['Waning Crescent', '🌘', 'rest and reflect']
+    ];
+    function phaseInfo(p) {
+      const [name, emoji, advice] = MOON_PHASES[Math.floor(((p * 8) + 0.5) % 8)];
+      return { name, emoji, advice };
+    }
+
+    function daysUntilPhase(from, target) {
+      // Step hourly until the phase crosses the target (0 = new, 0.5 = full)
+      let prev = Astro.moonPhase(from).phase;
+      for (let h = 1; h <= 31 * 24; h++) {
+        const p = Astro.moonPhase(new Date(from.getTime() + h * 3600000)).phase;
+        const crossed = target === 0 ? p < prev : (prev < 0.5 && p >= 0.5);
+        if (crossed) return h / 24;
+        prev = p;
+      }
+      return null;
+    }
+
+    function findAltitudeCrossing(t0, t1, alt, rising) {
+      for (let k = 0; k < 30; k++) {
+        const mid = (t0 + t1) / 2;
+        const a = Astro.sunAltitude(new Date(mid), state.lat, state.lon);
+        if ((a < alt) === rising) t0 = mid; else t1 = mid;
+      }
+      return (t0 + t1) / 2;
+    }
+
+    function renderSky() {
+      const data = state.lastData;
+      if (!data || !data.daily) return;
+      const now = new Date();
+
+      // Moon
+      const mp = Astro.moonPhase(now);
+      const info = phaseInfo(mp.phase);
+      const toFull = daysUntilPhase(now, 0.5), toNew = daysUntilPhase(now, 0);
+      let next = '';
+      if (toFull != null && toNew != null) {
+        const [label, days] = toFull < toNew ? ['Full Moon', toFull] : ['New Moon', toNew];
+        const d = Math.round(days);
+        next = d <= 0 ? `${label} today` : `${label} in ${d} day${d === 1 ? '' : 's'}`;
+      }
+      document.getElementById('skyMoon').innerHTML = `
+        <div class="moon-row">${moonSVG(mp.phase, true, 'skyMoonMask')}<div>
+          <div class="sky-big">${info.name}</div>
+          <div class="sky-sub">${Math.round(mp.illumination * 100)}% lit${next ? ' • ' + next : ''}</div>
+        </div></div>`;
+
+      // Sun
+      const sr = data.daily.sunrise?.[0], ss = data.daily.sunset?.[0];
+      const sunEl = document.getElementById('skySun');
+      const goldEl = document.getElementById('skyGolden');
+      if (sr && ss && ss > sr) {
+        const len = ss - sr;
+        sunEl.innerHTML = `<div class="sky-big">↑ ${formatHM(sr * 1000)} &nbsp;↓ ${formatHM(ss * 1000)}</div>
+          <div class="sky-sub">${Math.floor(len / 3600)}h ${Math.round((len % 3600) / 60)}m of daylight</div>`;
+
+        // Golden hour: sun between the horizon and 6° up
+        const srMs = sr * 1000, ssMs = ss * 1000, noon = (srMs + ssMs) / 2;
+        if (Astro.sunAltitude(new Date(noon), state.lat, state.lon) < 6) {
+          goldEl.innerHTML = `<div class="sky-big">All day ✨</div><div class="sky-sub">The sun stays low, so the light is golden from sunrise to sunset.</div>`;
+        } else {
+          const amEnd = findAltitudeCrossing(srMs, noon, 6, true);
+          const pmStart = findAltitudeCrossing(noon, ssMs, 6, false);
+          goldEl.innerHTML = `<div class="sky-big">${formatHM(pmStart)} – ${formatHM(ssMs)}</div>
+            <div class="sky-sub">Morning: ${formatHM(srMs)} – ${formatHM(amEnd)}</div>`;
+        }
+      } else {
+        sunEl.innerHTML = `<div class="sky-big">No sunrise or sunset</div><div class="sky-sub">Polar day or night here today.</div>`;
+        goldEl.innerHTML = `<div class="sky-big">--</div>`;
+      }
+
+      // Stargazing: cloud cover across tonight's dark hours, dimmed by moonlight
+      const starEl = document.getElementById('skyStars');
+      const h = data.hourly || {};
+      const nowS = now.getTime() / 1000;
+      let start, end;
+      if (sr && nowS < sr) { start = nowS; end = sr; }
+      else if (ss) { start = Math.max(nowS, ss + 3600); end = data.daily.sunrise?.[1] ?? ss + 12 * 3600; }
+      const idx = [];
+      if (start != null && h.time && h.cloud_cover) {
+        for (let i = 0; i < h.time.length && idx.length < 8; i++) {
+          if (h.time[i] >= start - 1800 && h.time[i] <= end) idx.push(i);
+        }
+      }
+      if (!idx.length) {
+        starEl.innerHTML = `<div class="sky-big">--</div><div class="sky-sub">No dark hours in the forecast tonight.</div>`;
+        return;
+      }
+      const clouds = idx.map(i => h.cloud_cover[i]);
+      const avg = clouds.reduce((a, b) => a + b, 0) / clouds.length;
+      const wet = idx.some(i => (h.weather_code?.[i] ?? 0) >= 51);
+      const moonAt = Astro.moonPhase(new Date(h.time[idx[Math.floor(idx.length / 2)]] * 1000)).illumination;
+      let score = 10 * (1 - avg / 100) * (1 - 0.35 * moonAt) - (wet ? 2 : 0);
+      score = Math.max(0, Math.min(10, Math.round(score)));
+      const label = score >= 8 ? 'Excellent' : score >= 6 ? 'Good' : score >= 4 ? 'Fair' : score >= 2 ? 'Poor' : 'Not tonight';
+      let best = idx[0];
+      idx.forEach(i => { if (h.cloud_cover[i] < h.cloud_cover[best]) best = i; });
+      const moonNote = moonAt > 0.7 ? ' Bright moonlight will wash out faint stars.' : moonAt < 0.25 ? ' Dark moonless skies help.' : '';
+      starEl.innerHTML = `<div class="sky-big">${score}/10 · ${label}</div>
+        <div class="sky-sub">Clearest around ${formatHM(h.time[best] * 1000)} (${Math.round(h.cloud_cover[best])}% cloud).${moonNote}</div>
+        <div class="star-meter"><div class="star-fill" style="width:${score * 10}%"></div></div>`;
+    }
+
+    // --- COSMIC FORECAST ---
+    const SIGNS = [
+      { name: 'Aries', glyph: '♈', element: 'Fire', kw: 'courage, fresh starts and bold moves',
+        sun: "A born starter. You're at your best when you go first, trust your gut and turn sparks into action.",
+        moon: 'You feel things fast and hot, then move on. Moving your body is your best mood reset.',
+        rising: "You come across bold, direct and ready for anything, before you've said a word.",
+        day: 'Patience is low and courage is high. Start the thing you keep putting off.' },
+      { name: 'Taurus', glyph: '♉', element: 'Earth', kw: 'comfort, patience and simple pleasures',
+        sun: 'Steady, sensual and loyal. You build things that last and you know the value of comfort.',
+        moon: 'You feel safe with routine, good food and soft fabrics. Change goes down easier when it is slow.',
+        rising: 'You give off calm, grounded energy, and people find you reassuring.',
+        day: 'Slow down and savor. Comfort food counts as self-care today.' },
+      { name: 'Gemini', glyph: '♊', element: 'Air', kw: 'curiosity, conversation and quick ideas',
+        sun: 'Curious and quick. You collect ideas, people and stories, and you love connecting the dots.',
+        moon: 'You process feelings by talking them through. A good conversation is your comfort blanket.',
+        rising: 'You seem witty, chatty and approachable: the person strangers ask for directions.',
+        day: 'Chatty, scattered and curious. Great for texts, notes and side quests.' },
+      { name: 'Cancer', glyph: '♋', element: 'Water', kw: 'home, family and feelings',
+        sun: 'Protective and intuitive. You make places and people feel like home.',
+        moon: 'Your feelings run deep and your memory runs deeper. Nesting is how you recharge.',
+        rising: 'You come across gentle and caring, with a shell that opens once you trust someone.',
+        day: 'Cozy and sentimental. Call someone you love, cook something, stay soft.' },
+      { name: 'Leo', glyph: '♌', element: 'Fire', kw: 'creativity, play and generous hearts',
+        sun: 'Warm, generous and made to shine. You lead with heart and love celebrating others.',
+        moon: 'You need to feel seen and appreciated. Play and creativity refill your cup.',
+        rising: 'You walk into a room with presence, and people notice your warmth.',
+        day: 'Dramatic in the best way. Wear the fun outfit and share the thing you made.' },
+      { name: 'Virgo', glyph: '♍', element: 'Earth', kw: 'details, routines and helpful fixes',
+        sun: 'Thoughtful and capable. You notice the details and love making things better.',
+        moon: 'You calm down by organizing, fixing and helping. Lists are a love language.',
+        rising: 'You seem composed, sharp and quietly helpful.',
+        day: 'Tidy-up energy. Small fixes feel very satisfying today.' },
+      { name: 'Libra', glyph: '♎', element: 'Air', kw: 'harmony, beauty and partnership',
+        sun: 'Charming and fair-minded. You look for harmony, beauty and real partnership.',
+        moon: 'You feel best when life is balanced and pretty. Conflict throws off your whole day.',
+        rising: 'You come across graceful, friendly and easy to talk to.',
+        day: 'Social and diplomatic. A good day to make up, meet up or redecorate.' },
+      { name: 'Scorpio', glyph: '♏', element: 'Water', kw: 'depth, intensity and transformation',
+        sun: 'Intense and perceptive. You go deep, keep secrets well and grow through change.',
+        moon: 'Your emotions are powerful and private. Trust takes time, but it runs all the way down.',
+        rising: "You give off magnetic, mysterious energy. People sense there's more beneath the surface.",
+        day: 'Deep feelings and sharp instincts. Journal it out instead of stewing.' },
+      { name: 'Sagittarius', glyph: '♐', element: 'Fire', kw: 'adventure, optimism and big-picture thinking',
+        sun: 'Adventurous and optimistic. You chase meaning, freedom and the next horizon.',
+        moon: 'You need space and something to look forward to. Laughter is your emotional reset.',
+        rising: 'You seem upbeat, open and up for an adventure.',
+        day: 'Restless and hopeful. Plan a trip, even a tiny one.' },
+      { name: 'Capricorn', glyph: '♑', element: 'Earth', kw: 'ambition, structure and long-term goals',
+        sun: 'Ambitious and patient. You climb steadily and take your goals seriously.',
+        moon: "You feel secure when you're making progress. Rest counts as progress too.",
+        rising: 'You come across composed and capable, and a bit more serious than you really are.',
+        day: 'Productive and practical. Knock out the boring-but-important task.' },
+      { name: 'Aquarius', glyph: '♒', element: 'Air', kw: 'originality, friendship and future ideas',
+        sun: 'Original and independent. You think about the future and the bigger picture.',
+        moon: 'You process feelings from a cool distance. Friends and ideas recharge you.',
+        rising: 'You seem one of a kind, friendly and a little unpredictable.',
+        day: 'Quirky and future-minded. Try a new idea or a new playlist.' },
+      { name: 'Pisces', glyph: '♓', element: 'Water', kw: 'imagination, empathy and dreams',
+        sun: 'Imaginative and compassionate. You feel the world deeply and dream in color.',
+        moon: "You soak up other people's moods. Music, water and quiet help you reset.",
+        rising: 'You come across gentle, dreamy and easy to open up to.',
+        day: 'Dreamy and intuitive. Daydreaming is allowed, and boundaries are recommended.' }
+    ];
+
+    const PLANETS = {
+      sun: { name: 'Sun', glyph: '☉', note: 'identity & vitality' },
+      moon: { name: 'Moon', glyph: '☽', note: 'emotions & needs' },
+      mercury: { name: 'Mercury', glyph: '☿', note: 'mind & messages' },
+      venus: { name: 'Venus', glyph: '♀', note: 'love & beauty' },
+      mars: { name: 'Mars', glyph: '♂', note: 'drive & action' },
+      jupiter: { name: 'Jupiter', glyph: '♃', note: 'luck & growth' },
+      saturn: { name: 'Saturn', glyph: '♄', note: 'structure & lessons' },
+      uranus: { name: 'Uranus', glyph: '♅', note: 'surprise & change' },
+      neptune: { name: 'Neptune', glyph: '♆', note: 'dreams & intuition' },
+      asc: { name: 'Ascendant', glyph: 'AC', note: 'outward self' }
+    };
+
+    const RETRO_COPY = {
+      mercury: 'Mercury is retrograde: double-check texts, back up files and forgive the tech glitches.',
+      venus: 'Venus is retrograde: old flames and old styles may resurface.',
+      mars: 'Mars is retrograde: pace yourself and revisit plans before charging ahead.'
+    };
+
+    const ELEMENTS = {
+      Fire: { color: '#fb923c', emoji: '🔥', text: 'Passionate, spontaneous and energizing. You light up when you are doing, creating and leading. Growth edge: patience.' },
+      Earth: { color: '#4ade80', emoji: '🌿', text: 'Grounded, practical and steady. You make ideas real and people trust you to follow through. Growth edge: flexibility.' },
+      Air: { color: '#7dd3fc', emoji: '💨', text: 'Curious, social and full of ideas. You think in connections and conversations. Growth edge: feeling things, not just thinking them.' },
+      Water: { color: '#a78bfa', emoji: '🌊', text: 'Intuitive, empathetic and emotionally deep. You read a room in seconds. Growth edge: boundaries.' }
+    };
+    const ELEMENT_WEIGHTS = { sun: 3, moon: 3, asc: 3, mercury: 2, venus: 2, mars: 2, jupiter: 1, saturn: 1, uranus: 0.5, neptune: 0.5 };
+
+    const ASPECTS = [
+      { name: 'conjunct', angle: 0, glyph: '☌', tone: (t, n) => `${t} merges with your ${n}: a fresh start in this part of life.` },
+      { name: 'sextile', angle: 60, glyph: '⚹', tone: (t, n) => `A friendly opening between ${t} and your ${n}. Say yes to small chances.` },
+      { name: 'square', angle: 90, glyph: '□', tone: (t, n) => `Some friction between ${t} and your ${n}. Tension is just energy asking to be used.` },
+      { name: 'trine', angle: 120, glyph: '△', tone: (t, n) => `${t} flows easily into your ${n}. Enjoy the tailwind.` },
+      { name: 'opposite', angle: 180, glyph: '☍', tone: (t, n) => `${t} pulls against your ${n}. Look for the middle ground.` }
+    ];
+    const NATAL_AREAS = { sun: 'core identity', moon: 'inner emotions', asc: 'outward self' };
+
+    const signOf = lon => SIGNS[Math.floor(((lon % 360) + 360) % 360 / 30)];
+    const degText = lon => { const x = ((lon % 30) + 30) % 30; let d = Math.floor(x), m = Math.round((x - d) * 60); if (m === 60) { d++; m = 0; } return `${d}°${String(m).padStart(2, '0')}′`; };
+    const angleDiff = (a, b) => { const d = Math.abs(((a - b) % 360 + 360) % 360); return d > 180 ? 360 - d : d; };
+
+    // Turn a wall-clock time in an IANA zone into a real instant (handles historical DST via the browser's tz data)
+    function tzOffsetMs(date, tz) {
+      const parts = {};
+      new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        .formatToParts(date).forEach(p => { parts[p.type] = p.value; });
+      return Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour % 24, +parts.minute, +parts.second) - date.getTime();
+    }
+    function zonedTimeToUtc(y, mo, d, h, mi, tz, lonFallback) {
+      const guess = Date.UTC(y, mo - 1, d, h, mi);
+      try {
+        const off = tzOffsetMs(new Date(guess), tz);
+        let t = guess - off;
+        const off2 = tzOffsetMs(new Date(t), tz);
+        if (off2 !== off) t = guess - off2;
+        return new Date(t);
+      } catch (e) {
+        return new Date(guess - Math.round(lonFallback / 15) * 3600000);
+      }
+    }
+
+    function elementBalance(chart) {
+      const totals = { Fire: 0, Earth: 0, Air: 0, Water: 0 };
+      const points = chart.bodies.map(b => [b.key, b.lon]);
+      if (chart.asc != null) points.push(['asc', chart.asc]);
+      points.forEach(([key, lon]) => { totals[signOf(lon).element] += ELEMENT_WEIGHTS[key] || 0; });
+      const sum = Object.values(totals).reduce((a, b) => a + b, 0);
+      const pct = Object.fromEntries(Object.entries(totals).map(([k, v]) => [k, Math.round(v / sum * 100)]));
+      const sorted = Object.keys(pct).sort((a, b) => pct[b] - pct[a]);
+      return { pct, dominant: sorted[0], runnerUp: sorted[1], balanced: pct[sorted[0]] - pct[sorted[1]] < 5 };
+    }
+
+    function aspectsBetween(transit, natal, bodies) {
+      const natalPoints = natal.bodies.filter(b => b.key === 'sun' || b.key === 'moon').map(b => [b.key, b.lon]);
+      if (natal.asc != null) natalPoints.push(['asc', natal.asc]);
+      const orbs = { moon: 6, sun: 3, mercury: 3, venus: 3, mars: 3, jupiter: 2, saturn: 2 };
+      const hits = [];
+      transit.bodies.filter(b => bodies.includes(b.key)).forEach(t => {
+        natalPoints.forEach(([nk, nl]) => {
+          const sep = angleDiff(t.lon, nl);
+          ASPECTS.forEach(a => {
+            const orb = Math.abs(sep - a.angle);
+            if (orb <= orbs[t.key]) hits.push({ t: t.key, n: nk, aspect: a, orb });
+          });
+        });
+      });
+      return hits.sort((a, b) => a.orb - b.orb);
+    }
+
+    // SVG chart wheel: Ascendant on the left, zodiac running counter-clockwise
+    function wheelSVG(chart) {
+      const C = 200, R1 = 190, R2 = 158, R3 = 128, RP = 108;
+      const base = chart.asc != null ? chart.asc : 0;
+      const pt = (lon, r) => { const a = (180 + lon - base) * Math.PI / 180; return [C + r * Math.cos(a), C - r * Math.sin(a)]; };
+      let s = `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Astrological chart wheel">`;
+      s += `<circle cx="${C}" cy="${C}" r="${R1}" fill="rgba(15,23,42,0.35)" stroke="rgba(255,255,255,0.25)"/>`;
+      for (let i = 0; i < 12; i++) {
+        const a0 = i * 30, a1 = a0 + 30, col = ELEMENTS[SIGNS[i].element].color;
+        const [x0, y0] = pt(a0, R1), [x1, y1] = pt(a1, R1), [x2, y2] = pt(a1, R2), [x3, y3] = pt(a0, R2);
+        s += `<path d="M${x0} ${y0} A${R1} ${R1} 0 0 0 ${x1} ${y1} L${x2} ${y2} A${R2} ${R2} 0 0 1 ${x3} ${y3} Z" fill="${col}" fill-opacity="0.16" stroke="rgba(255,255,255,0.2)"/>`;
+        const [gx, gy] = pt(a0 + 15, (R1 + R2) / 2);
+        s += `<text x="${gx}" y="${gy}" fill="${col}" font-size="17" text-anchor="middle" dominant-baseline="central">${SIGNS[i].glyph}${TEXT}</text>`;
+      }
+      s += `<circle cx="${C}" cy="${C}" r="${R3}" fill="none" stroke="rgba(255,255,255,0.15)"/>`;
+      // Aspect lines between the classical planets
+      const inner = chart.bodies.filter(b => ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'].includes(b.key));
+      for (let i = 0; i < inner.length; i++) for (let j = i + 1; j < inner.length; j++) {
+        const sep = angleDiff(inner[i].lon, inner[j].lon);
+        const a = ASPECTS.find(x => x.angle && Math.abs(sep - x.angle) <= 6);
+        if (!a) continue;
+        const hard = a.angle === 90 || a.angle === 180;
+        const [ax, ay] = pt(inner[i].lon, 70), [bx, by] = pt(inner[j].lon, 70);
+        s += `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${hard ? '#fb7185' : '#7dd3fc'}" stroke-opacity="0.55" stroke-width="1.2"/>`;
+      }
+      s += `<circle cx="${C}" cy="${C}" r="70" fill="none" stroke="rgba(255,255,255,0.08)"/>`;
+      // Angles
+      if (chart.asc != null) {
+        const [ax, ay] = pt(chart.asc, R2), [dx, dy] = pt(chart.asc + 180, R2);
+        s += `<line x1="${ax}" y1="${ay}" x2="${dx}" y2="${dy}" stroke="rgba(255,255,255,0.45)" stroke-dasharray="4 4"/>`;
+        s += `<text x="${ax + 12}" y="${ay - 8}" fill="#fff" font-size="11" font-weight="700">AC</text>`;
+        if (chart.mc != null) {
+          const [mx, my] = pt(chart.mc, R2), [ix, iy] = pt(chart.mc + 180, R2);
+          s += `<line x1="${mx}" y1="${my}" x2="${ix}" y2="${iy}" stroke="rgba(255,255,255,0.25)" stroke-dasharray="2 5"/>`;
+          const [tx, ty] = pt(chart.mc, R3 - 12);
+          s += `<text x="${tx}" y="${ty}" fill="rgba(255,255,255,0.7)" font-size="10" font-weight="700" text-anchor="middle" dominant-baseline="central">MC</text>`;
+        }
+      }
+      // Planets, nudged apart so glyphs don't overlap
+      const placed = chart.bodies.map(b => ({ ...b, show: b.lon })).sort((a, b) => a.lon - b.lon);
+      for (let pass = 0; pass < 20; pass++) {
+        for (let i = 0; i < placed.length; i++) {
+          const a = placed[i], b = placed[(i + 1) % placed.length];
+          const gap = ((b.show - a.show) + 360) % 360;
+          if (placed.length > 1 && gap < 9) { a.show -= (9 - gap) / 2; b.show += (9 - gap) / 2; }
+        }
+      }
+      placed.forEach(b => {
+        const [tx, ty] = pt(b.lon, R3), [tx2, ty2] = pt(b.lon, R3 - 6);
+        s += `<line x1="${tx}" y1="${ty}" x2="${tx2}" y2="${ty2}" stroke="#fff" stroke-width="1.5"/>`;
+        const [gx, gy] = pt(b.show, RP);
+        s += `<text x="${gx}" y="${gy}" fill="${b.key === 'sun' ? '#fde68a' : b.key === 'moon' ? '#e2e8f0' : '#f0abfc'}" font-size="17" text-anchor="middle" dominant-baseline="central">${PLANETS[b.key].glyph}${TEXT}</text>`;
+        if (b.retro) s += `<text x="${gx + 9}" y="${gy + 9}" fill="#fda4af" font-size="8" font-weight="700">R</text>`;
+      });
+      return s + `</svg>`;
+    }
+
+    function planetRows(chart) {
+      const rows = chart.bodies.map(b => {
+        const sg = signOf(b.lon);
+        return `<div class="planet-row"><span class="p-glyph">${PLANETS[b.key].glyph}${TEXT}</span>
+          <span><div class="p-name">${PLANETS[b.key].name}</div><div class="p-note">${PLANETS[b.key].note}</div></span>
+          <span>${sg.glyph}${TEXT} ${sg.name} ${degText(b.lon)}</span>
+          <span>${b.retro ? '<span class="retro" title="Retrograde: appears to move backwards">℞ Retro</span>' : ''}</span></div>`;
+      });
+      if (chart.asc != null) {
+        const sg = signOf(chart.asc);
+        rows.push(`<div class="planet-row"><span class="p-glyph" style="font-size:0.8rem;font-weight:700">AC</span>
+          <span><div class="p-name">Rising</div><div class="p-note">outward self</div></span>
+          <span>${sg.glyph}${TEXT} ${sg.name} ${degText(chart.asc)}</span><span></span></div>`);
+      }
+      return rows.join('');
+    }
+
+    let cosmicSub = 'today';
+    let editingBirth = false;
+    let birthPick = null;
+
+    function loadBirth() {
+      try { return JSON.parse(localStorage.getItem('cosmicBirth')) || null; } catch (e) { return null; }
+    }
+
+    function natalChartFor(b) {
+      const [y, mo, d] = b.date.split('-').map(Number);
+      const lonF = b.place.lon;
+      if (b.time) {
+        const [h, mi] = b.time.split(':').map(Number);
+        const when = zonedTimeToUtc(y, mo, d, h, mi, b.place.tz, lonF);
+        return { chart: Astro.chart(when, b.place.lat, b.place.lon), hasTime: true };
+      }
+      // No birth time: use local noon for planets, skip the Ascendant, and flag sign changes during the day
+      const noon = zonedTimeToUtc(y, mo, d, 12, 0, b.place.tz, lonF);
+      const chart = Astro.chart(noon);
+      const startL = Astro.longitudes(zonedTimeToUtc(y, mo, d, 0, 0, b.place.tz, lonF));
+      const endL = Astro.longitudes(zonedTimeToUtc(y, mo, d, 23, 59, b.place.tz, lonF));
+      const cusp = {};
+      ['sun', 'moon'].forEach(k => {
+        const a = signOf(startL[k]), z = signOf(endL[k]);
+        if (a !== z) cusp[k] = [a, z];
+      });
+      return { chart, hasTime: false, cusp };
+    }
+
+    function renderCosmic() {
+      const now = new Date();
+      const sky = Astro.chart(now, state.lat, state.lon);
+      const L = Object.fromEntries(sky.bodies.map(b => [b.key, b]));
+      const sunSign = signOf(L.sun.lon), moonSign = signOf(L.moon.lon);
+      const mp = Astro.moonPhase(now), ph = phaseInfo(mp.phase);
+      const cat = weatherCategory(state.weatherCode);
+      const night = state.isDay === 0;
+      const WX = {
+        storm: ['⛈️', 'Stormy', 'Thunder outside, so tune in to what is rumbling inside.'],
+        rain: ['🌧️', 'Rainy', 'Rain is a built-in excuse to slow down and reflect.'],
+        drizzle: ['🌦️', 'Misty', 'A soft, drizzly day for soft, honest thoughts.'],
+        snow: ['❄️', 'Snowy', 'Snow muffles the noise. Perfect for quiet intentions.'],
+        fog: ['🌫️', 'Foggy', 'Fog outside matches a day for trusting your intuition over the details.'],
+        cloudy: ['☁️', 'Cloudy', "The clouds hide the planets, but they're still up there doing their thing."],
+        partly: ['⛅', 'Breezy-bright', 'Sun and clouds trade places, and so can your plans.'],
+        clear: night ? ['✨', 'Starry', `Clear skies: step outside and find the Moon in ${moonSign.name}.`] : ['☀️', 'Sunny', 'Clear skies, clear head. Say the thing plainly.']
+      }[cat];
+      const indoors = ['storm', 'rain', 'snow', 'fog', 'drizzle'].includes(cat);
+      const tag = {
+        Fire: indoors ? 'channel the spark into a project' : 'go make something happen',
+        Earth: indoors ? 'good for staying in and nesting' : 'get outside and touch grass',
+        Air: indoors ? 'good for long chats and good books' : 'say yes to plans',
+        Water: indoors ? 'good for staying in and feeling all the feels' : 'follow your gut today'
+      }[moonSign.element];
+      const retros = sky.bodies.filter(b => b.retro && !['sun', 'moon'].includes(b.key));
+      const mercRetro = retros.some(b => b.key === 'mercury');
+
+      document.getElementById('cosmicDate').textContent = `Daily Cosmic Forecast · ${now.toLocaleDateString(undefined, { timeZone: state.tz, weekday: 'long', month: 'long', day: 'numeric' })}`;
+      document.getElementById('cosmicHeadline').textContent = `${WX[0]} ${WX[1]} ${mercRetro ? 'Mercury-retrograde' : moonSign.name + ' Moon'} day: ${tag}.`;
+      const retroText = retros.length
+        ? retros.map(b => RETRO_COPY[b.key] || `${PLANETS[b.key].name} is retrograde: a slow review of ${PLANETS[b.key].note}.`).slice(0, 2).join(' ')
+        : 'No planets are retrograde right now. Smooth sailing.';
+      document.getElementById('cosmicReading').innerHTML = `
+        <p><strong>Moon in ${moonSign.name}.</strong> ${esc(moonSign.day)} It's a ${ph.name} (${Math.round(mp.illumination * 100)}% lit), a good moment to ${ph.advice}.</p>
+        <p>We're in ${sunSign.name} season: think ${sunSign.kw}. ${esc(WX[2])}</p>
+        <p>${esc(retroText)}</p>`;
+      const chips = [`☉${TEXT} Sun in ${sunSign.name}`, `☽${TEXT} Moon in ${moonSign.name}`, `${ph.emoji} ${ph.name}`];
+      if (sky.asc != null) chips.push(`↑ Rising now: ${signOf(sky.asc).name}`);
+      retros.forEach(b => chips.push(`${PLANETS[b.key].glyph}${TEXT} ${PLANETS[b.key].name} ℞`));
+      document.getElementById('cosmicChips').innerHTML = chips.map(c => `<span class="chip">${c}</span>`).join('');
+
+      document.querySelectorAll('.cosmic-subtabs .view-tab').forEach(btn => btn.setAttribute('aria-selected', String(btn.dataset.sub === cosmicSub)));
+      document.getElementById('todayPanel').hidden = cosmicSub !== 'today';
+      document.getElementById('natalPanel').hidden = cosmicSub !== 'natal';
+
+      // Today's sky
+      document.getElementById('skyPlace').textContent = state.label || '';
+      document.getElementById('todayWheel').innerHTML = wheelSVG(sky);
+      document.getElementById('todayPlanets').innerHTML = planetRows(sky);
+
+      const birth = loadBirth();
+      const transitEl = document.getElementById('todayTransits');
+      if (birth) {
+        const natal = natalChartFor(birth).chart;
+        const hits = aspectsBetween(sky, natal, ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn']).slice(0, 4);
+        transitEl.innerHTML = `<div class="card-title">Today's sky × your chart</div>` + (hits.length
+          ? hits.map(h => `<div class="transit"><div class="transit-head">${PLANETS[h.t].glyph}${TEXT} ${PLANETS[h.t].name} ${h.aspect.glyph}${TEXT} ${h.aspect.name} your ${h.n === 'asc' ? 'Rising' : PLANETS[h.n].name}</div>
+              <div class="transit-text">${esc(capitalize(h.aspect.tone(PLANETS[h.t].note.replace('&', 'and'), NATAL_AREAS[h.n])))} <span style="opacity:.6">(orb ${h.orb.toFixed(1)}°)</span></div></div>`).join('')
+          : `<div class="transit-text">No major transits to your Big Three today. A quiet sky is a good time to just be.</div>`);
+      } else {
+        transitEl.innerHTML = `<div class="card-title">Make it personal</div>
+          <p class="transit-text" style="margin-bottom:1rem">Add your birth date and place to see your Big Three, your dominant element and how today's planets touch your chart.</p>
+          <button class="btn" type="button" data-goto-natal>Add my birth details</button>`;
+      }
+
+      renderNatal();
+    }
+
+    function renderNatal() {
+      const panel = document.getElementById('natalPanel');
+      const birth = loadBirth();
+      if (!birth || editingBirth) { renderBirthForm(panel, birth); return; }
+
+      const { chart, hasTime, cusp = {} } = natalChartFor(birth);
+      const L = Object.fromEntries(chart.bodies.map(b => [b.key, b]));
+      const sun = signOf(L.sun.lon), moon = signOf(L.moon.lon);
+      const dateText = new Date(birth.date + 'T12:00:00Z').toLocaleDateString(undefined, { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' });
+      const sunCusp = cusp.sun ? `<p class="b3-text" style="margin-top:6px"><em>The Sun changed signs on your birthday, so you're a ${cusp.sun[0].name} or ${cusp.sun[1].name}. A birth time would settle it.</em></p>` : '';
+      const moonCusp = cusp.moon ? `<p class="b3-text" style="margin-top:6px"><em>The Moon changed signs on your birthday, so it's ${cusp.moon[0].name} or ${cusp.moon[1].name}. A birth time would settle it.</em></p>` : '';
+      let rising;
+      if (hasTime && chart.asc != null) {
+        const r = signOf(chart.asc);
+        rising = `<div class="b3"><div class="b3-role">↑ Rising · outward mask</div><div class="b3-sign"><span class="sg">${r.glyph}${TEXT}</span>${r.name}</div><p class="b3-text">${esc(r.rising)}</p></div>`;
+      } else {
+        const why = hasTime
+          ? 'Near the poles the Ascendant behaves strangely, so we leave it out here.'
+          : 'Your Rising sign needs a birth time. The Ascendant changes sign about every two hours, so without one we would only be guessing. Birth certificates often list the time.';
+        rising = `<div class="b3 muted"><div class="b3-role">↑ Rising · outward mask</div><div class="b3-sign">Unknown</div><p class="b3-text">${why}</p></div>`;
+      }
+      const bal = elementBalance(chart);
+      const elemRows = ['Fire', 'Earth', 'Air', 'Water'].map(e => `
+        <div class="elem-row ${e === bal.dominant ? 'dominant' : ''}"><span>${ELEMENTS[e].emoji} ${e}</span>
+          <div class="elem-bar"><div class="elem-fill" style="width:${bal.pct[e]}%; background:${ELEMENTS[e].color}"></div></div>
+          <span style="text-align:right">${bal.pct[e]}%</span></div>`).join('');
+      const elemText = bal.balanced
+        ? `<strong>${bal.dominant} and ${bal.runnerUp}, nearly tied.</strong> A blended chart: you can switch between ${bal.dominant.toLowerCase()} and ${bal.runnerUp.toLowerCase()} modes as the moment needs.`
+        : `<strong>${ELEMENTS[bal.dominant].emoji} ${bal.dominant}-dominant.</strong> ${ELEMENTS[bal.dominant].text}`;
+
+      panel.innerHTML = `
+        <section class="glass-card">
+          <div style="display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; align-items:center; margin-bottom:1rem">
+            <div><div class="card-title" style="margin:0">Your Big Three</div>
+              <div class="hint">Born ${esc(dateText)}${birth.time ? ' at ' + esc(birth.time) : ''} · ${esc(birth.place.label)}</div></div>
+            <div class="btn-row"><button class="btn ghost" type="button" id="birthEdit">Edit</button><button class="btn ghost" type="button" id="birthClear">Remove</button></div>
+          </div>
+          <div class="big-three">
+            <div class="b3"><div class="b3-role">☉${TEXT} Sun · core identity</div><div class="b3-sign"><span class="sg">${sun.glyph}${TEXT}</span>${sun.name}</div><p class="b3-text">${esc(sun.sun)}</p>${sunCusp}</div>
+            <div class="b3"><div class="b3-role">☽${TEXT} Moon · inner emotions</div><div class="b3-sign"><span class="sg">${moon.glyph}${TEXT}</span>${moon.name}</div><p class="b3-text">${esc(moon.moon)}</p>${moonCusp}</div>
+            ${rising}
+          </div>
+        </section>
+        <section class="glass-card">
+          <div class="card-title">Your elements</div>
+          ${elemRows}
+          <p class="elem-blurb">${elemText}</p>
+          <p class="hint" style="margin-top:0.6rem">Weighted by importance: Sun, Moon and Rising count most, the outer planets least.</p>
+        </section>
+        <section class="glass-card">
+          <div class="card-title">Your birth chart</div>
+          <div class="chart-layout"><div class="wheel">${wheelSVG(chart)}</div><div class="planet-list">${planetRows(chart)}</div></div>
+          ${hasTime ? '' : '<p class="note">Without a birth time, planets are shown for noon that day and the wheel starts at 0° Aries instead of your Ascendant.</p>'}
+        </section>`;
+      document.getElementById('birthEdit').onclick = () => { editingBirth = true; renderNatal(); };
+      document.getElementById('birthClear').onclick = () => { localStorage.removeItem('cosmicBirth'); editingBirth = false; renderCosmic(); };
+    }
+
+    function renderBirthForm(panel, birth) {
+      birthPick = birth ? birth.place : null;
+      panel.innerHTML = `
+        <section class="glass-card">
+          <div class="card-title">Your birth details</div>
+          <p class="transit-text" style="margin-bottom:1.2rem">Your natal chart is a snapshot of the sky at the moment you were born. The more exact the time and place, the more accurate it is.</p>
+          <form class="cosmic-form" id="birthForm" novalidate>
+            <label class="f">Birth date <input type="date" id="birthDate" required min="1900-01-01" max="2099-12-31" value="${birth ? esc(birth.date) : ''}"></label>
+            <label class="f">Birth time <input type="time" id="birthTime" value="${birth && birth.time ? esc(birth.time) : ''}"${birth && !birth.time ? ' disabled' : ''}></label>
+            <label class="check"><input type="checkbox" id="birthNoTime"${birth && !birth.time ? ' checked' : ''}> I don't know my birth time (we'll skip the Rising sign)</label>
+            <label class="f">Birth place
+              <div class="place-wrap"><input type="text" id="birthPlace" placeholder="Search a city..." autocomplete="off" value="${birth ? esc(birth.place.label) : ''}"><div class="results-box" id="birthPlaceResults"></div></div>
+            </label>
+            <div class="form-error" id="birthError" role="alert"></div>
+            <div class="btn-row"><button class="btn" type="submit">✨ Reveal my chart</button>${birth ? '<button class="btn ghost" type="button" id="birthCancel">Cancel</button>' : ''}</div>
+            <p class="hint">🔒 Saved only on this device. Your birth details never leave your browser; only the city name you type is sent to the place search.</p>
+          </form>
+        </section>`;
+
+      const timeIn = document.getElementById('birthTime');
+      document.getElementById('birthNoTime').onchange = e => { timeIn.disabled = e.target.checked; if (e.target.checked) timeIn.value = ''; };
+      const cancel = document.getElementById('birthCancel');
+      if (cancel) cancel.onclick = () => { editingBirth = false; renderNatal(); };
+
+      const placeIn = document.getElementById('birthPlace');
+      const box = document.getElementById('birthPlaceResults');
+      let timer;
+      placeIn.oninput = () => {
+        birthPick = null;
+        clearTimeout(timer);
+        const q = normalizeQuery(placeIn.value);
+        if (q.length < 2) { box.style.display = 'none'; return; }
+        timer = setTimeout(async () => {
+          try {
+            const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=${(navigator.language || 'en').split('-')[0]}&format=json`);
+            const list = (res.ok ? await res.json() : {}).results || [];
+            box.innerHTML = '';
+            if (!list.length) box.innerHTML = '<div class="result-item" style="cursor:default;opacity:.7">No matches found</div>';
+            list.forEach(city => {
+              const div = document.createElement('div');
+              div.className = 'result-item';
+              div.textContent = formatPlace(city);
+              div.onclick = () => {
+                birthPick = { label: formatPlace(city), lat: city.latitude, lon: city.longitude, tz: city.timezone || 'UTC' };
+                placeIn.value = birthPick.label;
+                box.style.display = 'none';
+              };
+              box.appendChild(div);
+            });
+            box.style.display = 'block';
+          } catch (e) { box.style.display = 'none'; }
+        }, 250);
+      };
+
+      document.getElementById('birthForm').onsubmit = e => {
+        e.preventDefault();
+        const err = document.getElementById('birthError');
+        const date = document.getElementById('birthDate').value;
+        const noTime = document.getElementById('birthNoTime').checked;
+        const time = timeIn.value;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < '1900-01-01' || date > '2099-12-31') { err.textContent = 'Please pick a birth date between 1900 and 2099.'; return; }
+        if (!noTime && !time) { err.textContent = "Add your birth time, or tick \"I don't know my birth time\"."; return; }
+        if (!birthPick) { err.textContent = 'Search for your birth city and pick it from the list.'; return; }
+        localStorage.setItem('cosmicBirth', JSON.stringify({ date, time: noTime ? null : time, place: birthPick }));
+        editingBirth = false;
+        cosmicSub = 'natal';
+        renderCosmic();
+      };
+    }
+
+    // --- VIEW TABS ---
+    function setView(view) {
+      const cosmic = view === 'cosmic';
+      document.getElementById('weatherView').hidden = cosmic;
+      document.getElementById('cosmicView').hidden = !cosmic;
+      document.querySelectorAll('.view-tabs .view-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === view)));
+      localStorage.setItem('view', view);
+      if (cosmic) renderCosmic();
+    }
+    const cosmicVisible = () => !document.getElementById('cosmicView').hidden;
 
     // --- AUDIO ---
     class Soundscape {
@@ -980,6 +1965,19 @@
           }
         );
       };
+
+      // View tabs + new feature controls
+      document.querySelectorAll('.view-tabs .view-tab').forEach(b => { b.onclick = () => setView(b.dataset.view); });
+      document.querySelectorAll('.cosmic-subtabs .view-tab').forEach(b => { b.onclick = () => { cosmicSub = b.dataset.sub; renderCosmic(); }; });
+      document.getElementById('cosmicView').addEventListener('click', (e) => {
+        if (e.target.closest('[data-goto-natal]')) { cosmicSub = 'natal'; renderCosmic(); }
+        const box = document.getElementById('birthPlaceResults');
+        if (box && !e.target.closest('.place-wrap')) box.style.display = 'none';
+      });
+      document.getElementById('moodShuffle').onclick = () => { moodShuffle++; renderMood(); };
+      if (localStorage.getItem('view') === 'cosmic') setView('cosmic');
+      // Keep the cosmic view's "right now" fresh
+      setInterval(() => { if (cosmicVisible() && !document.getElementById('birthForm')) renderCosmic(); }, 5 * 60 * 1000);
 
       // Initial clock tick + interval
       document.getElementById('clock').textContent = formatClock(new Date());
