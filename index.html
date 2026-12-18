@@ -678,6 +678,7 @@
           hourly: 'temperature_2m,weather_code,cloud_cover',
           daily: 'sunrise,sunset,uv_index_max,weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
           forecast_days: 7,
+          wind_speed_unit: 'ms',
           timeformat: 'unixtime',
           timezone: 'auto'
         });
@@ -1169,7 +1170,7 @@
       const tagline = pool[(dayOfYear() + moodShuffle) % pool.length];
       const [plName, plDesc] = mood.playlist[night ? 'night' : 'day'];
       const feels = data.current.apparent_temperature;
-      const tip = outfitTip(feels, cat, data.current.wind_gusts_10m ?? 0, data.daily?.uv_index_max?.[0] ?? 0, !night);
+      const tip = outfitTip(feels, cat, msToKmh(data.current.wind_gusts_10m ?? 0), data.daily?.uv_index_max?.[0] ?? 0, !night);
 
       document.getElementById('moodTagline').textContent = tagline;
       document.getElementById('moodOutfit').innerHTML = `<strong>Feels like ${formatTemp(feels)}.</strong> ${esc(tip)}`;
@@ -1754,34 +1755,152 @@
     const cosmicVisible = () => !document.getElementById('cosmicView').hidden;
 
     // --- AUDIO ---
+    // Generated ambience that follows the weather: rain, wind, thunder, birds by day, crickets at night.
     class Soundscape {
-      constructor() { this.ctx = null; this.active = false; this.nodes = {}; }
+      constructor() { this.ctx = null; this.active = false; this.nodes = []; this.timers = []; this.key = ''; }
       ensure() {
         if (this.ctx) return;
-        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) throw new Error('Web Audio not supported');
+        // iPhone: play even when the ring/silent switch is on silent (Safari 16.4+)
+        try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+        this.ctx = new AC();
         this.master = this.ctx.createGain();
-        this.master.gain.value = 0.05;
+        this.master.gain.value = 0;
         this.master.connect(this.ctx.destination);
+        this.white = this.makeNoise(false);
+        this.brown = this.makeNoise(true);
+      }
+      makeNoise(brown) {
+        const len = this.ctx.sampleRate * 4;
+        const b = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const d = b.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w;
+        }
+        return b;
       }
       async toggle() {
         this.ensure();
-        if (this.ctx.state === 'suspended') await this.ctx.resume();
+        if (this.ctx.state !== 'running') await this.ctx.resume();
         this.active = !this.active;
-        this.update();
+        const now = this.ctx.currentTime;
+        this.master.gain.cancelScheduledValues(now);
+        this.master.gain.setValueAtTime(this.master.gain.value, now);
+        if (this.active) {
+          this.key = '';
+          this.update();
+          this.master.gain.linearRampToValueAtTime(0.6, now + 1.2);
+        } else {
+          this.master.gain.linearRampToValueAtTime(0, now + 0.4);
+          setTimeout(() => { if (!this.active) this.stop(); }, 500);
+        }
         return this.active;
       }
       update() {
+        if (!this.active || !this.ctx) return;
+        const cat = weatherCategory(state.weatherCode);
+        const key = `${cat}|${state.isDay ? 1 : 0}|${Math.round(state.windSpeed || 0)}`;
+        if (key === this.key) return; // nothing changed: keep playing without a glitch
+        this.key = key;
         this.stop();
-        if (!this.active) return;
-        if (state.weatherCode >= 61) this.startRain();
+        const wind = state.windSpeed || 0; // m/s
+        const windLevel = Math.min(1, 0.12 + wind / 14);
+        if (cat === 'storm') { this.rain(1); this.wind(Math.max(0.6, windLevel)); this.thunder(); }
+        else if (cat === 'rain') { this.rain(state.weatherCode === 65 || state.weatherCode === 82 ? 1 : 0.7); this.wind(windLevel * 0.6); }
+        else if (cat === 'drizzle') { this.rain(0.35); this.wind(windLevel * 0.5); }
+        else if (cat === 'snow') this.wind(Math.max(0.3, windLevel));
+        else {
+          this.wind(cat === 'fog' || cat === 'cloudy' ? Math.max(0.25, windLevel) : windLevel * 0.7);
+          if (state.isDay) this.birds(cat === 'cloudy' || cat === 'fog' ? 0.5 : 1);
+          else this.crickets();
+        }
       }
-      stop() { Object.values(this.nodes).forEach(n => { try{n.stop();n.disconnect();}catch(e){} }); this.nodes={}; }
-      startRain() {
-        const b = this.ctx.createBuffer(1, this.ctx.sampleRate*2, this.ctx.sampleRate);
-        const d = b.getChannelData(0); for(let i=0; i<d.length; i++) d[i] = Math.random()*2-1;
-        const src = this.ctx.createBufferSource(); src.buffer = b; src.loop = true;
-        const f = this.ctx.createBiquadFilter(); f.frequency.value = 800;
-        src.connect(f).connect(this.master); src.start(); this.nodes.rain = src;
+      stop() {
+        this.timers.forEach(t => clearTimeout(t)); this.timers = [];
+        this.nodes.forEach(n => { try { if (n.stop) n.stop(); n.disconnect(); } catch (e) {} });
+        this.nodes = [];
+      }
+      loop(buffer) {
+        const src = this.ctx.createBufferSource();
+        src.buffer = buffer; src.loop = true;
+        src.loopStart = 0; src.loopEnd = buffer.duration;
+        src.start(0, Math.random() * buffer.duration);
+        this.nodes.push(src);
+        return src;
+      }
+      gain(v) { const g = this.ctx.createGain(); g.gain.value = v; this.nodes.push(g); return g; }
+      filter(type, f, q = 0.7) { const n = this.ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; this.nodes.push(n); return n; }
+      rain(level) {
+        // Steady hiss plus a brighter patter layer
+        this.loop(this.white).connect(this.filter('lowpass', 1400)).connect(this.filter('highpass', 300)).connect(this.gain(0.5 * level)).connect(this.master);
+        this.loop(this.white).connect(this.filter('bandpass', 4000, 0.5)).connect(this.gain(0.12 * level)).connect(this.master);
+      }
+      wind(level) {
+        if (level <= 0.05) return;
+        const bp = this.filter('bandpass', 350, 0.6);
+        const g = this.gain(0.9 * level);
+        this.loop(this.brown).connect(bp).connect(g).connect(this.master);
+        // Slow gusts: wobble the volume and the pitch of the wind
+        const lfo = this.ctx.createOscillator(); lfo.frequency.value = 0.08 + Math.random() * 0.07;
+        const depth = this.gain(0.5 * level); lfo.connect(depth).connect(g.gain);
+        const lfo2 = this.ctx.createOscillator(); lfo2.frequency.value = 0.05;
+        const depth2 = this.gain(150); lfo2.connect(depth2).connect(bp.frequency);
+        lfo.start(); lfo2.start(); this.nodes.push(lfo, lfo2);
+      }
+      thunder() {
+        const boom = () => {
+          if (!this.active) return;
+          const t = this.ctx.currentTime;
+          const src = this.ctx.createBufferSource(); src.buffer = this.brown;
+          const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 180;
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(1.6, t + 0.08 + Math.random() * 0.3);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 4 + Math.random() * 3);
+          src.connect(lp).connect(g).connect(this.master);
+          src.start(t, Math.random() * 2); src.stop(t + 7.5);
+          this.timers.push(setTimeout(boom, 7000 + Math.random() * 15000));
+        };
+        this.timers.push(setTimeout(boom, 1500 + Math.random() * 4000));
+      }
+      chirp(t, f0, f1, dur, vol) {
+        const o = this.ctx.createOscillator(); o.type = 'sine';
+        const g = this.ctx.createGain();
+        o.frequency.setValueAtTime(f0, t);
+        o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(vol, t + dur * 0.2);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g).connect(this.master); o.start(t); o.stop(t + dur + 0.02);
+      }
+      birds(level) {
+        const song = () => {
+          if (!this.active) return;
+          let t = this.ctx.currentTime + 0.05;
+          const base = 2200 + Math.random() * 1800;
+          const notes = 2 + Math.floor(Math.random() * 5);
+          for (let i = 0; i < notes; i++) {
+            const up = Math.random() > 0.4;
+            const dur = 0.06 + Math.random() * 0.1;
+            this.chirp(t, base * (up ? 0.85 : 1.2), base * (up ? 1.25 : 0.8), dur, 0.08 * level);
+            t += dur + 0.03 + Math.random() * 0.08;
+          }
+          this.timers.push(setTimeout(song, (1500 + Math.random() * 5000) / level));
+        };
+        this.timers.push(setTimeout(song, 600));
+      }
+      crickets() {
+        const chirps = () => {
+          if (!this.active) return;
+          let t = this.ctx.currentTime + 0.05;
+          const f = 4200 + Math.random() * 600;
+          for (let i = 0; i < 3; i++) { this.chirp(t, f, f * 1.02, 0.045, 0.035); t += 0.07; }
+          this.timers.push(setTimeout(chirps, 600 + Math.random() * 900));
+        };
+        this.timers.push(setTimeout(chirps, 300));
       }
     }
 
@@ -1915,19 +2034,32 @@
     })();
 
     // --- REVERSE GEOCODING ---
+    // Open-Meteo has no reverse geocoder, so use BigDataCloud's free, keyless client-side endpoint.
+    // Whatever happens, the label always moves off "LOCATING...".
     async function fetchLocationName(lat, lon) {
+      let label = 'MY LOCATION';
       try {
-        const url = `https://geocoding-api.open-meteo.com/v1/reverse?latitude=${lat}&longitude=${lon}&language=en&format=json`;
-        const res = await fetch(url);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data.results && data.results[0]) {
-          const r = data.results[0];
-          state.label = formatPlace(r).toUpperCase();
-          document.getElementById('locationLabel').textContent = state.label;
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 6000);
+        const lang = (navigator.language || 'en').split('-')[0];
+        const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=${lang}`;
+        const res = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(t);
+        if (res.ok) {
+          const d = await res.json();
+          const parts = [d.city || d.locality, d.principalSubdivision, d.countryName].filter(Boolean);
+          if (parts.length) label = [...new Set(parts)].join(', ');
         }
       } catch (e) { console.warn("Reverse geo failed", e); }
+      state.label = label.toUpperCase();
+      document.getElementById('locationLabel').textContent = state.label;
     }
+
+    const GEO_ERRORS = {
+      1: "Location access is blocked for this site. Allow it in your browser's site settings (the icon next to the address bar), then tap 📍 again.",
+      2: "Your device couldn't find its position. Check that Location Services are on for your browser, then try again.",
+      3: "Finding your location took too long. Please try again."
+    };
 
     // --- INIT ---
     window.onload = () => {
@@ -1944,26 +2076,44 @@
       document.getElementById('toggleWind').onchange = (e) => { state.windUnit = e.target.checked ? 'kmh' : 'mph'; localStorage.setItem('windUnit', state.windUnit); fetchWeather(); };
 
       document.getElementById('audioToggle').onclick = async (e) => {
-        const active = await window.soundscape.toggle();
-        e.target.textContent = active ? '🔊' : '🔈';
+        const btn = e.currentTarget;
+        try {
+          const active = await window.soundscape.toggle();
+          btn.textContent = active ? '🔊' : '🔈';
+        } catch (err) {
+          console.warn('Audio failed', err);
+          btn.textContent = '🔈';
+          alert("Sound couldn't start in this browser.");
+        }
       };
 
       document.getElementById('geoBtn').onclick = () => {
-        if (!navigator.geolocation) return alert("Geolocation not supported.");
+        if (!navigator.geolocation) return alert("Your browser doesn't support location.");
+        if (!window.isSecureContext) return alert("Location only works when the app is opened over https://.");
+        const btn = document.getElementById('geoBtn');
+        if (btn.disabled) return;
+        btn.disabled = true;
         document.getElementById('locationLabel').textContent = "LOCATING...";
-        navigator.geolocation.getCurrentPosition(
-          (p) => {
-            state.lat = p.coords.latitude;
-            state.lon = p.coords.longitude;
-            fetchLocationName(state.lat, state.lon).then(() => {
-                fetchWeather();
-            });
-          },
-          () => {
-            alert("Location denied.");
-            document.getElementById('locationLabel').textContent = state.label;
+        let retried = false;
+        const ok = (p) => {
+          state.lat = p.coords.latitude;
+          state.lon = p.coords.longitude;
+          // Fetch weather right away; the place name fills in when it arrives
+          fetchWeather();
+          fetchLocationName(state.lat, state.lon).finally(() => { btn.disabled = false; });
+        };
+        const fail = (err) => {
+          // A cached or high-accuracy fix can time out indoors: retry once with a relaxed request
+          if (!retried && err && err.code !== 1) {
+            retried = true;
+            navigator.geolocation.getCurrentPosition(ok, fail, { enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 });
+            return;
           }
-        );
+          btn.disabled = false;
+          document.getElementById('locationLabel').textContent = state.label;
+          alert(GEO_ERRORS[err && err.code] || "Couldn't get your location.");
+        };
+        navigator.geolocation.getCurrentPosition(ok, fail, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
       };
 
       // View tabs + new feature controls
@@ -1991,10 +2141,11 @@
           (p) => {
             state.lat = p.coords.latitude;
             state.lon = p.coords.longitude;
-            fetchLocationName(state.lat, state.lon).then(() => fetchWeather());
+            fetchWeather();
+            fetchLocationName(state.lat, state.lon);
           },
           () => { fetchWeather(); },
-          { timeout: 5000 }
+          { timeout: 8000, maximumAge: 600000 }
         );
       } else {
         fetchWeather();
